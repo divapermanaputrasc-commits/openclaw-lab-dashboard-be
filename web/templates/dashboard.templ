@@ -33,6 +33,7 @@ templ Layout(data PageData) {
 				<nav>
 					<button class="nav-btn active" onclick="showTab('tests')">Test Runs</button>
 					<button class="nav-btn" onclick="showTab('skills')">Skill Reviews</button>
+					<button class="nav-btn" onclick="showTab('settings')">Settings</button>
 				</nav>
 			</div>
 		</header>
@@ -214,6 +215,27 @@ templ DashboardContent(data PageData) {
 					}
 				</tbody>
 			</table>
+		</section>
+	</div>
+
+	<div id="settings-tab" class="tab-pane hidden">
+		<section class="content-card">
+			<h2>Data Portability</h2>
+			<div class="portability-grid">
+				<div class="portability-card">
+					<h3>Export Data</h3>
+					<p>Download a full backup of your lab data as a JSON file.</p>
+					<a href="/export/json" download="openclaw-backup.json" class="btn-primary">Export to JSON</a>
+				</div>
+				<div class="portability-card">
+					<h3>Import Data</h3>
+					<p>Restore or merge data from a JSON backup. <strong>Warning:</strong> This will not overwrite existing records but will add new ones from the file.</p>
+					<form hx-post="/import/json" hx-encoding="multipart/form-data" hx-target="#dashboard-content" hx-swap="innerHTML">
+						<input type="file" name="backup" accept=".json" required>
+						<button type="submit" class="btn-primary">Import JSON</button>
+					</form>
+				</div>
+			</div>
 		</section>
 	</div>
 }

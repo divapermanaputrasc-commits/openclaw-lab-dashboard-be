@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"log"
 	"net/http"
 	"os"
@@ -177,6 +178,80 @@ func main() {
 			SkillSummary: skills.CalculateSummary(skillsList),
 			SkillReviews: skillsList,
 		}
+		web.DashboardContent(data).Render(r.Context(), w)
+	})
+
+	// Export/Import handlers
+	mux.HandleFunc("GET /export/json", func(w http.ResponseWriter, r *http.Request) {
+		list, _ := runRepo.List(r.Context())
+		skillsList, _ := skillRepo.List(r.Context())
+
+		backup := models.BackupData{
+			TestRuns:     list,
+			SkillReviews: skillsList,
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Content-Disposition", "attachment; filename=openclaw-backup.json")
+		json.NewEncoder(w).Encode(backup)
+	})
+
+	mux.HandleFunc("POST /import/json", func(w http.ResponseWriter, r *http.Request) {
+		file, _, err := r.FormFile("backup")
+		if err != nil {
+			http.Error(w, "Failed to read file", http.StatusBadRequest)
+			return
+		}
+		defer file.Close()
+
+		var backup models.BackupData
+		if err := json.NewDecoder(file).Decode(&backup); err != nil {
+			http.Error(w, "Invalid JSON format", http.StatusBadRequest)
+			return
+		}
+
+		// Import Logic
+		importedRuns := 0
+		importedSkills := 0
+		errors := []string{}
+
+		for _, run := range backup.TestRuns {
+			if err := runs.ValidateTestRun(&run); err != nil {
+				errors = append(errors, "Run error: "+err.Error())
+				continue
+			}
+			// Skip if ID already exists or handle as new if ID is missing/duplicate
+			if err := runRepo.Create(r.Context(), &run); err != nil {
+				// Likely duplicate ID or DB error
+				continue
+			}
+			importedRuns++
+		}
+
+		for _, rev := range backup.SkillReviews {
+			if err := skills.ValidateSkillReview(&rev); err != nil {
+				errors = append(errors, "Skill error: "+err.Error())
+				continue
+			}
+			if err := skillRepo.Create(r.Context(), &rev); err != nil {
+				continue
+			}
+			importedSkills++
+		}
+
+		list, _ := runRepo.List(r.Context())
+		skillsList, _ := skillRepo.List(r.Context())
+		data := web.PageData{
+			Summary:      runs.CalculateSummary(list),
+			Runs:         list,
+			SkillSummary: skills.CalculateSummary(skillsList),
+			SkillReviews: skillsList,
+		}
+
+		if len(errors) > 0 {
+			data.Error = "Import completed with warnings. " + strconv.Itoa(len(errors)) + " items skipped."
+		}
+
 		web.DashboardContent(data).Render(r.Context(), w)
 	})
 

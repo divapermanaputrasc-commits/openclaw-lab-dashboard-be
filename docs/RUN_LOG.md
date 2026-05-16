@@ -26,9 +26,13 @@
 
 - **Agent**: Eli
 
-## [2026-05-16] Skill Security Review Module
-- **Goal**: Add a module to track and audit AI agent skills.
-- **Outcome**: Implemented DB repository, validation logic, and UI for security reviews. Added checklist tracking and risk-based styling.
+- **Agent**: Eli
+
+- **Agent**: Eli
+
+## [2026-05-16] Data Portability (JSON Export/Import)
+- **Goal**: Allow users to backup and restore their lab data.
+- **Outcome**: Added Settings tab with JSON export and file-upload import. Implemented validation during import to ensure data integrity.
 - **Agent**: Eli
 - **Agent**: Eli
 - **Agent**: Eli

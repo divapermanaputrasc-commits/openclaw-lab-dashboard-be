@@ -242,3 +242,39 @@ td {
 .hidden { display: none; }
 .timestamp { color: var(--text-light); font-variant-numeric: tabular-nums; }
 .empty-state { text-align: center; color: var(--text-light); padding: 3rem 0; font-style: italic; }
+
+.portability-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-top: 1rem;
+}
+
+.portability-card {
+    padding: 1.5rem;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.portability-card h3 {
+    margin-top: 0;
+    font-size: 1.125rem;
+}
+
+.portability-card p {
+    font-size: 0.875rem;
+    color: var(--text-light);
+    margin-bottom: 1.5rem;
+}
+
+.portability-card input[type="file"] {
+    display: block;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+}
+
+.btn-primary {
+    display: inline-block;
+    text-decoration: none;
+}
