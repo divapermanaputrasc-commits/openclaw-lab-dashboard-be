@@ -24,9 +24,11 @@
 
 - **Agent**: Eli
 
-## [2026-05-16] Repository Split & Remote Setup
-- **Goal**: Split the project into Backend (Tool) and Frontend (Research Vault) repositories.
-- **Outcome**: `app/` initialized as `openclaw-lab-dashboard-be`. Root initialized as `openclaw-lab-dashboard-fe`. Both pushed to GitHub.
+- **Agent**: Eli
+
+## [2026-05-16] Skill Security Review Module
+- **Goal**: Add a module to track and audit AI agent skills.
+- **Outcome**: Implemented DB repository, validation logic, and UI for security reviews. Added checklist tracking and risk-based styling.
 - **Agent**: Eli
 - **Agent**: Eli
 - **Agent**: Eli

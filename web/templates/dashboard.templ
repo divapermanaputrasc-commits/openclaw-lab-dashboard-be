@@ -124,8 +124,12 @@ templ DashboardContent(data PageData) {
 					</tr>
 				</thead>
 				<tbody id="test-run-rows">
-					for _, run := range data.Runs {
-						@TestRunRow(run)
+					if len(data.Runs) == 0 {
+						<tr><td colspan="7" class="empty-state">No test runs recorded yet.</td></tr>
+					} else {
+						for _, run := range data.Runs {
+							@TestRunRow(run)
+						}
 					}
 				</tbody>
 			</table>
@@ -201,8 +205,12 @@ templ DashboardContent(data PageData) {
 					</tr>
 				</thead>
 				<tbody>
-					for _, rev := range data.SkillReviews {
-						@SkillReviewRow(rev)
+					if len(data.SkillReviews) == 0 {
+						<tr><td colspan="6" class="empty-state">No security reviews performed yet.</td></tr>
+					} else {
+						for _, rev := range data.SkillReviews {
+							@SkillReviewRow(rev)
+						}
 					}
 				</tbody>
 			</table>

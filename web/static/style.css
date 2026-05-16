@@ -241,3 +241,4 @@ td {
 
 .hidden { display: none; }
 .timestamp { color: var(--text-light); font-variant-numeric: tabular-nums; }
+.empty-state { text-align: center; color: var(--text-light); padding: 3rem 0; font-style: italic; }

@@ -50,6 +50,10 @@ func ValidateSkillReview(r *models.SkillReview) error {
 		return ErrSuspiciousCmdRisk
 	}
 
+	if (r.UnknownDependency || r.AsksForSecrets) && r.RiskLevel == "low" {
+		return ErrInvalidRiskLevel // Should be medium or high
+	}
+
 	return nil
 }
 

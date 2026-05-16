@@ -55,6 +55,28 @@ func TestValidateSkillReview(t *testing.T) {
 			},
 			wantErr: ErrSuspiciousCmdRisk,
 		},
+		{
+			name: "Unknown dependency must not be low",
+			rev: &models.SkillReview{
+				SkillName:         "Test Skill",
+				Source:            "local",
+				RiskLevel:         "low",
+				InstallDecision:   "install",
+				UnknownDependency: true,
+			},
+			wantErr: ErrInvalidRiskLevel,
+		},
+		{
+			name: "Asks for secrets must not be low",
+			rev: &models.SkillReview{
+				SkillName:       "Test Skill",
+				Source:          "local",
+				RiskLevel:       "low",
+				InstallDecision: "install",
+				AsksForSecrets:  true,
+			},
+			wantErr: ErrInvalidRiskLevel,
+		},
 	}
 
 	for _, tt := range tests {
