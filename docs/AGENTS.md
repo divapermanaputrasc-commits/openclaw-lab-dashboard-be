@@ -21,3 +21,8 @@ Make small, safe changes. Do not refactor the entire application in one turn.
 
 ## 5. Continuity
 Ensure that every change leaves the codebase in a "continuation-ready" state for the next agent.
+
+## 6. Repository Structure (Dual-Repo)
+- **Backend (Tooling)**: Managed in the `app/` directory, linked to `openclaw-lab-dashboard-be`.
+- **Frontend (Research Vault)**: Managed in the root directory, linked to `openclaw-lab-dashboard-fe`.
+- **Constraint**: Do not commit the `app/` folder to the FE repository (managed via `.gitignore`).

@@ -42,3 +42,30 @@ type DashboardSummary struct {
 	AvgTokenDelta   float64 `json:"avg_token_delta"`
 	HighestTokenRun int     `json:"highest_token_run"`
 }
+
+type SkillReview struct {
+	ID                       uuid.UUID `json:"id"`
+	SkillName                string    `json:"skill_name"`
+	Source                   string    `json:"source"`
+	Purpose                  *string   `json:"purpose"`
+	RiskLevel                string    `json:"risk_level"`
+	InstallDecision          string    `json:"install_decision"`
+	HasRemoteScript          bool      `json:"has_remote_script"`
+	AsksForSecrets           bool      `json:"asks_for_secrets"`
+	BroadFilesystemAccess    bool      `json:"broad_filesystem_access"`
+	SuspiciousInstallCommand bool      `json:"suspicious_install_command"`
+	UnknownDependency        bool      `json:"unknown_dependency"`
+	CredentialAccessRisk     bool      `json:"credential_access_risk"`
+	Notes                    *string   `json:"notes"`
+	CreatedAt                time.Time `json:"created_at"`
+	UpdatedAt                time.Time `json:"updated_at"`
+}
+
+type SkillReviewSummary struct {
+	TotalReviews     int `json:"total_reviews"`
+	LowRiskCount     int `json:"low_risk_count"`
+	MediumRiskCount  int `json:"medium_risk_count"`
+	HighRiskCount    int `json:"high_risk_count"`
+	RejectedCount    int `json:"rejected_count"`
+	NeedsReviewCount int `json:"needs_review_count"`
+}

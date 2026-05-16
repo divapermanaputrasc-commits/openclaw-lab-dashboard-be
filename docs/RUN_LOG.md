@@ -22,9 +22,11 @@
 - **Goal**: Establish a security guardrail before further expansion.
 - **Outcome**: Vetted `security-review`, opted for a local `security-auditor` skill for 100% transparency. Created `app/skills/security-auditor/` and `app/docs/SKILL_SECURITY_REVIEW.md`.
 
-## [2026-05-16] Third-Party Skill Installation
-- **Goal**: Install 2 low-risk skills after local security audit.
-- **Outcome**: Installed `documentation-writer` and `code-quality-reviewer`. Created `app/docs/INSTALLED_SKILLS.md`.
+- **Agent**: Eli
+
+## [2026-05-16] Repository Split & Remote Setup
+- **Goal**: Split the project into Backend (Tool) and Frontend (Research Vault) repositories.
+- **Outcome**: `app/` initialized as `openclaw-lab-dashboard-be`. Root initialized as `openclaw-lab-dashboard-fe`. Both pushed to GitHub.
 - **Agent**: Eli
 - **Agent**: Eli
 - **Agent**: Eli

@@ -8,12 +8,12 @@ import (
 	"os/signal"
 	"strconv"
 	"syscall"
-	"time"
 
 	"github.com/username/openclaw-lab-dashboard/internal/config"
 	"github.com/username/openclaw-lab-dashboard/internal/database"
 	"github.com/username/openclaw-lab-dashboard/internal/models"
 	"github.com/username/openclaw-lab-dashboard/internal/runs"
+	"github.com/username/openclaw-lab-dashboard/internal/skills"
 	web "github.com/username/openclaw-lab-dashboard/web/templates"
 )
 
@@ -32,43 +32,40 @@ func main() {
 	}
 	defer pool.Close()
 
-	repo := runs.NewRepository(pool)
+	runRepo := runs.NewRepository(pool)
+	skillRepo := skills.NewRepository(pool)
 
 	mux := http.NewServeMux()
 
-	// Static files
 	fs := http.FileServer(http.Dir("web/static"))
 	mux.Handle("/static/", http.StripPrefix("/static/", fs))
 
-	// Health check
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte("ok"))
 	})
 
-	// Dashboard
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
 			http.NotFound(w, r)
 			return
 		}
 
-		list, err := repo.List(r.Context())
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
+		list, _ := runRepo.List(r.Context())
+		skillsList, _ := skillRepo.List(r.Context())
 
 		data := web.PageData{
-			Title:   "OpenClaw Lab Dashboard",
-			Summary: runs.CalculateSummary(list),
-			Runs:    list,
+			Title:        "OpenClaw Lab Dashboard",
+			Summary:      runs.CalculateSummary(list),
+			Runs:         list,
+			SkillSummary: skills.CalculateSummary(skillsList),
+			SkillReviews: skillsList,
 		}
 
 		web.Layout(data).Render(r.Context(), w)
 	})
 
-	// Add test run
+	// Test Runs handlers
 	mux.HandleFunc("POST /test-runs", func(w http.ResponseWriter, r *http.Request) {
 		before, _ := strconv.Atoi(r.FormValue("before_tokens"))
 		after, _ := strconv.Atoi(r.FormValue("after_tokens"))
@@ -84,45 +81,101 @@ func main() {
 		}
 
 		if err := runs.ValidateTestRun(run); err != nil {
-			// Re-render dashboard with error
-			list, _ := repo.List(r.Context())
+			list, _ := runRepo.List(r.Context())
+			skillsList, _ := skillRepo.List(r.Context())
 			data := web.PageData{
-				Title:   "OpenClaw Lab Dashboard",
-				Summary: runs.CalculateSummary(list),
-				Runs:    list,
-				Error:   err.Error(),
+				Summary:      runs.CalculateSummary(list),
+				Runs:         list,
+				SkillSummary: skills.CalculateSummary(skillsList),
+				SkillReviews: skillsList,
+				Error:        err.Error(),
 			}
 			web.DashboardContent(data).Render(r.Context(), w)
 			return
 		}
 
-		if err := repo.Create(r.Context(), run); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
+		runRepo.Create(r.Context(), run)
 
-		// Re-render dashboard content
-		list, _ := repo.List(r.Context())
+		list, _ := runRepo.List(r.Context())
+		skillsList, _ := skillRepo.List(r.Context())
 		data := web.PageData{
-			Summary: runs.CalculateSummary(list),
-			Runs:    list,
+			Summary:      runs.CalculateSummary(list),
+			Runs:         list,
+			SkillSummary: skills.CalculateSummary(skillsList),
+			SkillReviews: skillsList,
 		}
 		web.DashboardContent(data).Render(r.Context(), w)
 	})
 
-	// Delete test run
 	mux.HandleFunc("DELETE /test-runs/{id}", func(w http.ResponseWriter, r *http.Request) {
-		id := r.PathValue("id")
-		if err := repo.Delete(r.Context(), id); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
+		runRepo.Delete(r.Context(), r.PathValue("id"))
+		list, _ := runRepo.List(r.Context())
+		skillsList, _ := skillRepo.List(r.Context())
+		data := web.PageData{
+			Summary:      runs.CalculateSummary(list),
+			Runs:         list,
+			SkillSummary: skills.CalculateSummary(skillsList),
+			SkillReviews: skillsList,
+		}
+		web.DashboardContent(data).Render(r.Context(), w)
+	})
+
+	// Skill Reviews handlers
+	mux.HandleFunc("POST /skill-reviews", func(w http.ResponseWriter, r *http.Request) {
+		purpose := r.FormValue("purpose")
+		notes := r.FormValue("notes")
+
+		rev := &models.SkillReview{
+			SkillName:                r.FormValue("skill_name"),
+			Source:                   r.FormValue("source"),
+			Purpose:                  &purpose,
+			RiskLevel:                r.FormValue("risk_level"),
+			InstallDecision:          r.FormValue("install_decision"),
+			HasRemoteScript:          r.FormValue("has_remote_script") == "on",
+			AsksForSecrets:           r.FormValue("asks_for_secrets") == "on",
+			BroadFilesystemAccess:    r.FormValue("broad_filesystem_access") == "on",
+			SuspiciousInstallCommand: r.FormValue("suspicious_install_command") == "on",
+			UnknownDependency:        r.FormValue("unknown_dependency") == "on",
+			CredentialAccessRisk:     r.FormValue("credential_access_risk") == "on",
+			Notes:                    &notes,
+		}
+
+		if err := skills.ValidateSkillReview(rev); err != nil {
+			list, _ := runRepo.List(r.Context())
+			skillsList, _ := skillRepo.List(r.Context())
+			data := web.PageData{
+				Summary:      runs.CalculateSummary(list),
+				Runs:         list,
+				SkillSummary: skills.CalculateSummary(skillsList),
+				SkillReviews: skillsList,
+				Error:        err.Error(),
+			}
+			web.DashboardContent(data).Render(r.Context(), w)
 			return
 		}
 
-		// Re-render dashboard content
-		list, _ := repo.List(r.Context())
+		skillRepo.Create(r.Context(), rev)
+
+		list, _ := runRepo.List(r.Context())
+		skillsList, _ := skillRepo.List(r.Context())
 		data := web.PageData{
-			Summary: runs.CalculateSummary(list),
-			Runs:    list,
+			Summary:      runs.CalculateSummary(list),
+			Runs:         list,
+			SkillSummary: skills.CalculateSummary(skillsList),
+			SkillReviews: skillsList,
+		}
+		web.DashboardContent(data).Render(r.Context(), w)
+	})
+
+	mux.HandleFunc("DELETE /skill-reviews/{id}", func(w http.ResponseWriter, r *http.Request) {
+		skillRepo.Delete(r.Context(), r.PathValue("id"))
+		list, _ := runRepo.List(r.Context())
+		skillsList, _ := skillRepo.List(r.Context())
+		data := web.PageData{
+			Summary:      runs.CalculateSummary(list),
+			Runs:         list,
+			SkillSummary: skills.CalculateSummary(skillsList),
+			SkillReviews: skillsList,
 		}
 		web.DashboardContent(data).Render(r.Context(), w)
 	})
@@ -132,22 +185,10 @@ func main() {
 		Handler: mux,
 	}
 
-	go func() {
-		log.Printf("Server starting on port %s", cfg.AppPort)
-		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			log.Fatalf("listen: %s\n", err)
-		}
-	}()
+	log.Printf("Server starting on port %s", cfg.AppPort)
+	go srv.ListenAndServe()
 
 	<-ctx.Done()
 	log.Println("Server shutting down...")
-
-	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-
-	if err := srv.Shutdown(shutdownCtx); err != nil {
-		log.Fatalf("Server forced to shutdown: %v", err)
-	}
-
-	log.Println("Server exiting")
+	srv.Shutdown(context.Background())
 }
